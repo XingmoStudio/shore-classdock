@@ -1,0 +1,245 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* ===== Material Design 3 风格配色 ===== */
+    /* 深色主题：surface 不用纯黑，带主色倾向的深灰 */
+    --md-surface: #12131a;
+    --md-surface-dim: #0c0d12;
+    --md-primary: #84e1d4;
+    /* 主色：青绿 */
+    --md-primary-dim: #004d44;
+    --md-secondary: #ccc2dc;
+    /* 次色：淡紫 */
+    --md-on-surface: #e1e3df;
+    --md-on-surface-dim: #b7b9b4;
+
+    /* 星空渐变：从带紫调的深灰过渡到近黑 */
+    --sky-center: #1c2130;
+    --sky-mid: #141824;
+    --sky-edge: #0b0d14;
+
+    /* ===== 流星外观参数 ===== */
+    --meteor-size: 4px;
+    --meteor-tail: 120px;
+    --meteor-color: 230, 245, 242;
+    /* 带一点青调的白 */
+    --meteor-glow: 132, 225, 212;
+    /* 光晕用主色 */
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--md-surface-dim);
+}
+
+/* 夜空底色 */
+.sky {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 120%,
+            var(--sky-center) 0%,
+            var(--sky-mid) 45%,
+            var(--sky-edge) 100%);
+}
+
+/* 静态星点层 */
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--md-on-surface);
+    animation: twinkle linear infinite;
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        opacity: 0.12;
+    }
+
+    50% {
+        opacity: 0.75;
+    }
+}
+
+/* 流星头部 */
+.meteor {
+    position: absolute;
+    width: var(--meteor-size);
+    height: var(--meteor-size);
+    border-radius: 50%;
+    background: rgb(var(--meteor-color));
+    box-shadow: 0 0 8px 2px rgba(var(--meteor-glow), 0.55);
+    pointer-events: none;
+}
+
+/* 流星拖尾 */
+.meteor::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--meteor-tail);
+    height: var(--meteor-size);
+    transform-origin: left center;
+    transform: rotate(var(--angle));
+    background: linear-gradient(to right,
+            rgba(var(--meteor-color), 0.85),
+            rgba(var(--meteor-glow), 0.25),
+            rgba(var(--meteor-glow), 0));
+}
+
+/* 内容层 */
+.content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-on-surface);
+    text-align: center;
+}
+
+.content h1 {
+    font-size: 3rem;
+    letter-spacing: 0.15em;
+    font-weight: 700;  /* 300 → 700，加粗 */
+}
+
+.content p {
+    margin-top: 1rem;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    color: var(--md-on-surface-dim);
+}
+
+/* ===== Fluent Design 幽灵按钮 ===== */
+.btn-group {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.fluent-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    /* Fluent 标准圆角 */
+    border: 1px solid rgba(232, 234, 246, 0.25);
+    background: transparent;
+    /* 不填充颜色 */
+    color: var(--md-on-surface);
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s cubic-bezier(0.33, 0, 0.1, 1);
+    backdrop-filter: blur(4px);
+    /* 轻微毛玻璃，增强层次 */
+}
+
+.fluent-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+/* 悬停：边框提亮 + 极淡背景 + 轻微上浮 */
+.fluent-btn:hover {
+    border-color: rgba(132, 225, 212, 0.5);
+    /* 主色边框 */
+    background: rgba(132, 225, 212, 0.06);
+    /* 主色微透背景 */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.fluent-btn:hover svg {
+    transform: scale(1.1);
+}
+
+/* 按下：轻微下沉，模拟物理按压 */
+.fluent-btn:active {
+    transform: translateY(0);
+    background: rgba(132, 225, 212, 0.1);
+}
+
+/* 焦点可见性（无障碍） */
+.fluent-btn:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+}
+
+/* ===== 月亮（下弦月·陨石坑表面） ===== */
+.moon {
+    position: fixed;
+    top: 12%;
+    left: 14%;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+
+    /* 月面：多层陨石坑叠加 + 基础底色 */
+    background:
+        /* 大坑群 */
+        radial-gradient(circle 8px at 30% 25%, rgba(0,0,0,0.18) 40%, rgba(255,255,255,0.12) 55%, transparent 70%),
+        radial-gradient(circle 11px at 55% 45%, rgba(0,0,0,0.15) 40%, rgba(255,255,255,0.10) 55%, transparent 70%),
+        radial-gradient(circle 7px at 25% 65%, rgba(0,0,0,0.20) 40%, rgba(255,255,255,0.12) 55%, transparent 70%),
+        radial-gradient(circle 9px at 60% 78%, rgba(0,0,0,0.16) 40%, rgba(255,255,255,0.10) 55%, transparent 70%),
+        /* 中坑 */
+        radial-gradient(circle 5px at 45% 20%, rgba(0,0,0,0.14) 40%, rgba(255,255,255,0.10) 55%, transparent 70%),
+        radial-gradient(circle 4px at 70% 30%, rgba(0,0,0,0.16) 40%, rgba(255,255,255,0.10) 55%, transparent 70%),
+        radial-gradient(circle 5px at 35% 45%, rgba(0,0,0,0.13) 40%, rgba(255,255,255,0.09) 55%, transparent 70%),
+        radial-gradient(circle 4px at 50% 62%, rgba(0,0,0,0.15) 40%, rgba(255,255,255,0.10) 55%, transparent 70%),
+        radial-gradient(circle 5px at 20% 45%, rgba(0,0,0,0.14) 40%, rgba(255,255,255,0.09) 55%, transparent 70%),
+        /* 小坑 */
+        radial-gradient(circle 2px at 40% 35%, rgba(0,0,0,0.18) 45%, rgba(255,255,255,0.12) 60%, transparent 75%),
+        radial-gradient(circle 2px at 65% 55%, rgba(0,0,0,0.18) 45%, rgba(255,255,255,0.12) 60%, transparent 75%),
+        radial-gradient(circle 2px at 30% 80%, rgba(0,0,0,0.18) 45%, rgba(255,255,255,0.12) 60%, transparent 75%),
+        radial-gradient(circle 2px at 55% 15%, rgba(0,0,0,0.18) 45%, rgba(255,255,255,0.12) 60%, transparent 75%),
+        radial-gradient(circle 2px at 72% 68%, rgba(0,0,0,0.18) 45%, rgba(255,255,255,0.12) 60%, transparent 75%),
+        /* 基础月面色（高光偏左上） */
+        radial-gradient(circle at 35% 35%,
+            #f5f2e8 0%,
+            #e0dccf 60%,
+            #c8c4b6 100%);
+
+    /* 月晕光 */
+    box-shadow:
+        0 0 40px 8px rgba(245, 242, 232, 0.15),
+        0 0 80px 20px rgba(245, 242, 232, 0.08);
+
+    /* 正圆遮罩：黑色保留亮面，透明裁掉暗面 */
+    -webkit-mask-image: radial-gradient(
+        circle 90px at 100% 50%,
+        #000 99%,
+        transparent 100%
+    );
+    mask-image: radial-gradient(
+        circle 90px at 100% 50%,
+        #000 99%,
+        transparent 100%
+    );
+}
